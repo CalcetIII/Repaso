@@ -1,0 +1,690 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#101b2d">
+  <meta name="description" content="Un juego interactivo para repasar microprocesadores y montaje de equipos de forma visual.">
+  <title>Misión CPU — El reto del taller</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --ink: #f4f7ff;
+      --muted: #b6c1d5;
+      --panel: #19263b;
+      --panel-light: #22334d;
+      --line: #354762;
+      --accent: #73f0c1;
+      --accent-dark: #143b39;
+      --yellow: #ffda7a;
+      --red: #ff9a9a;
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      min-width: 320px;
+      min-height: 100vh;
+      margin: 0;
+      color: var(--ink);
+      background:
+        radial-gradient(ellipse at 82% 4%, #274064 0, transparent 34rem),
+        radial-gradient(ellipse at 2% 92%, #183b3d 0, transparent 28rem),
+        #101b2d;
+    }
+
+    button { font: inherit; }
+
+    .page {
+      width: min(100% - 32px, 920px);
+      margin: 0 auto;
+      padding: 28px 0 42px;
+    }
+
+    .topbar, .brand, .stats, .stat, .question-meta, .feedback-title, .footer {
+      display: flex;
+      align-items: center;
+    }
+
+    .topbar, .question-meta, .footer { justify-content: space-between; }
+    .brand { gap: 12px; }
+    .brand-mark {
+      display: grid;
+      width: 44px;
+      height: 44px;
+      place-items: center;
+      border: 1px solid #6be4bd66;
+      border-radius: 14px;
+      background: #73f0c11a;
+      font-size: 24px;
+    }
+
+    .eyebrow {
+      margin: 0 0 4px;
+      color: var(--accent);
+      font-size: .73rem;
+      font-weight: 800;
+      letter-spacing: .13em;
+      text-transform: uppercase;
+    }
+
+    .brand h1 { margin: 0; font-size: 1rem; }
+    .online-badge {
+      padding: 8px 12px;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      color: var(--muted);
+      font-size: .8rem;
+    }
+
+    main { padding-top: 40px; }
+    .intro { max-width: 680px; margin-bottom: 24px; }
+    .intro h2 {
+      margin: 0 0 10px;
+      font-size: clamp(2rem, 6vw, 3.5rem);
+      letter-spacing: -.055em;
+      line-height: 1.04;
+    }
+
+    .intro p { margin: 0; color: var(--muted); line-height: 1.65; }
+    .accent-text { color: var(--accent); }
+
+    .game-shell {
+      overflow: hidden;
+      border: 1px solid #ffffff1a;
+      border-radius: 24px;
+      background: #141f32eF;
+      box-shadow: 0 24px 80px #00000038;
+    }
+
+    .game-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 18px 22px;
+      border-bottom: 1px solid #ffffff12;
+      background: #ffffff05;
+    }
+
+    .stats { gap: 10px; }
+    .stat {
+      min-height: 38px;
+      gap: 7px;
+      padding: 7px 11px;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      color: var(--muted);
+      font-size: .86rem;
+    }
+
+    .stat strong { color: var(--ink); }
+    .progress-wrap { min-width: 150px; }
+    .progress-label {
+      display: flex;
+      justify-content: space-between;
+      margin-bottom: 7px;
+      color: var(--muted);
+      font-size: .75rem;
+    }
+
+    .progress-track {
+      height: 7px;
+      overflow: hidden;
+      border-radius: 99px;
+      background: #ffffff16;
+    }
+
+    .progress-fill {
+      width: 0;
+      height: 100%;
+      border-radius: inherit;
+      background: var(--accent);
+      transition: width .3s ease;
+    }
+
+    .game-content { padding: clamp(20px, 5vw, 38px); }
+    .screen { display: none; }
+    .screen.active { display: block; animation: appear .25s ease-out; }
+    @keyframes appear {
+      from { opacity: 0; transform: translateY(7px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .welcome-card {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      align-items: center;
+      gap: 24px;
+      min-height: 290px;
+    }
+
+    .welcome-card h3, .result-card h3 {
+      margin: 0 0 12px;
+      font-size: clamp(1.7rem, 4vw, 2.5rem);
+      letter-spacing: -.04em;
+    }
+
+    .welcome-card p, .result-card p {
+      max-width: 550px;
+      color: var(--muted);
+      line-height: 1.7;
+    }
+
+    .cpu-art {
+      display: grid;
+      width: 150px;
+      height: 150px;
+      place-items: center;
+      border: 1px solid #73f0c155;
+      border-radius: 34px;
+      background: linear-gradient(145deg, #73f0c125, #73f0c105);
+      box-shadow: 0 0 55px #73f0c11c;
+      font-size: 76px;
+      transform: rotate(3deg);
+    }
+
+    .button {
+      min-height: 48px;
+      padding: 12px 19px;
+      border: 1px solid transparent;
+      border-radius: 13px;
+      color: #10251f;
+      background: var(--accent);
+      cursor: pointer;
+      font-weight: 800;
+      transition: transform .15s ease, filter .15s ease, border-color .15s ease;
+    }
+
+    .button:hover:not(:disabled) { filter: brightness(1.07); transform: translateY(-1px); }
+    .button:focus-visible, .answer:focus-visible {
+      outline: 3px solid var(--yellow);
+      outline-offset: 3px;
+    }
+
+    .button:disabled { cursor: default; }
+    .button.secondary {
+      color: var(--ink);
+      border-color: var(--line);
+      background: var(--panel-light);
+    }
+
+    .question-meta { margin-bottom: 18px; }
+    .category {
+      padding: 7px 10px;
+      border: 1px solid #73f0c144;
+      border-radius: 999px;
+      color: var(--accent);
+      background: #73f0c10d;
+      font-size: .78rem;
+      font-weight: 750;
+    }
+
+    .question-count { color: var(--muted); font-size: .85rem; }
+    .question-title {
+      max-width: 740px;
+      margin: 0 0 23px;
+      font-size: clamp(1.4rem, 3.4vw, 2rem);
+      letter-spacing: -.03em;
+      line-height: 1.3;
+    }
+
+    .answers { display: grid; gap: 11px; }
+    .answer {
+      display: flex;
+      width: 100%;
+      min-height: 58px;
+      align-items: center;
+      gap: 13px;
+      padding: 12px 15px;
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      color: var(--ink);
+      background: var(--panel);
+      cursor: pointer;
+      text-align: left;
+      transition: background .15s ease, border-color .15s ease, transform .15s ease;
+    }
+
+    .answer:hover:not(:disabled) {
+      border-color: #73f0c188;
+      background: var(--panel-light);
+      transform: translateX(2px);
+    }
+
+    .answer:disabled { cursor: default; }
+    .answer-letter {
+      display: grid;
+      width: 30px;
+      height: 30px;
+      flex: 0 0 30px;
+      place-items: center;
+      border: 1px solid #ffffff26;
+      border-radius: 9px;
+      color: var(--muted);
+      font-size: .83rem;
+      font-weight: 800;
+    }
+
+    .answer.correct {
+      border-color: #73f0c1a8;
+      background: #73f0c11a;
+    }
+    .answer.correct .answer-letter { color: #10251f; background: var(--accent); }
+    .answer.incorrect { border-color: #ff9a9a88; background: #ff9a9a12; }
+    .answer.incorrect .answer-letter { color: #321919; background: var(--red); }
+
+    .feedback {
+      display: none;
+      margin-top: 18px;
+      padding: 15px 16px;
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      background: #ffffff07;
+    }
+
+    .feedback.visible { display: block; animation: appear .2s ease-out; }
+    .feedback-title { gap: 8px; margin-bottom: 5px; font-weight: 850; }
+    .feedback-title.good { color: var(--accent); }
+    .feedback-title.try-again { color: var(--yellow); }
+    .feedback p { margin: 0; color: var(--muted); line-height: 1.55; }
+    .question-actions { display: flex; justify-content: flex-end; margin-top: 17px; }
+
+    .result-card { max-width: 650px; margin: 0 auto; padding: 18px 0; text-align: center; }
+    .result-emoji { margin-bottom: 14px; font-size: 58px; }
+    .result-card p { margin: 0 auto 20px; }
+    .result-score { color: var(--accent) !important; font-size: 1.2rem; font-weight: 800; }
+    .footer {
+      gap: 14px;
+      margin-top: 16px;
+      color: var(--muted);
+      font-size: .78rem;
+    }
+
+    .footer p { margin: 0; }
+    .values { color: #d3dded; }
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+      clip-path: inset(50%);
+    }
+
+    @media (max-width: 600px) {
+      .page { width: min(100% - 22px, 920px); padding-top: 18px; }
+      main { padding-top: 29px; }
+      .game-head { align-items: stretch; flex-direction: column-reverse; padding: 14px; }
+      .progress-wrap { min-width: 0; }
+      .stats { justify-content: space-between; }
+      .stat { flex: 1; justify-content: center; }
+      .welcome-card { grid-template-columns: 1fr; min-height: 0; }
+      .cpu-art { display: none; }
+      .footer { align-items: flex-start; flex-direction: column; }
+      .online-badge { font-size: .72rem; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        scroll-behavior: auto !important;
+        animation-duration: .01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: .01ms !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="page">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">⚙️</div>
+        <div>
+          <p class="eyebrow">MME · 1.º SMR</p>
+          <h1>El reto del taller</h1>
+        </div>
+      </div>
+      <div class="online-badge">🌐 Juego web · Sin escribir</div>
+    </header>
+
+    <main>
+      <section class="intro" aria-labelledby="page-title">
+        <h2 id="page-title">Misión <span class="accent-text">CPU</span></h2>
+        <p>Resuelve los casos del taller, elige la respuesta correcta y demuestra que sabes cuidar y montar un equipo. Diez retos, sin teclado: solo toca o haz clic.</p>
+      </section>
+
+      <section class="game-shell" aria-label="Juego de repaso de microprocesadores">
+        <div class="game-head">
+          <div class="stats" aria-label="Marcador">
+            <div class="stat"><span aria-hidden="true">⭐</span> Puntos: <strong id="score">0</strong></div>
+            <div class="stat"><span aria-hidden="true">🔥</span> Racha: <strong id="streak">0</strong></div>
+          </div>
+          <div class="progress-wrap">
+            <div class="progress-label"><span>Progreso</span><span id="progress-text">0 / 10</span></div>
+            <div class="progress-track" role="progressbar" aria-label="Progreso del juego" aria-valuemin="0" aria-valuemax="10" aria-valuenow="0">
+              <div class="progress-fill" id="progress-fill"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="game-content">
+          <section class="screen active" id="welcome-screen">
+            <div class="welcome-card">
+              <div>
+                <p class="eyebrow">Tu primera misión</p>
+                <h3>¡El taller te necesita!</h3>
+                <p>Ayuda a resolver incidencias de procesadores, buses, refrigeración y compatibilidad. Lee cada caso y selecciona una de las opciones. Después verás una explicación para aprender del resultado.</p>
+                <button class="button" id="start-button" type="button">Empezar misión <span aria-hidden="true">→</span></button>
+              </div>
+              <div class="cpu-art" aria-hidden="true">🧠</div>
+            </div>
+          </section>
+
+          <section class="screen" id="quiz-screen" aria-labelledby="question-title">
+            <div class="question-meta">
+              <span class="category" id="category">CPU</span>
+              <span class="question-count" id="question-count">Reto 1 de 10</span>
+            </div>
+            <h3 class="question-title" id="question-title" tabindex="-1"></h3>
+            <div class="answers" id="answers"></div>
+            <div class="feedback" id="feedback" role="status" aria-live="polite">
+              <div class="feedback-title" id="feedback-title"></div>
+              <p id="feedback-copy"></p>
+            </div>
+            <div class="question-actions">
+              <button class="button" id="next-button" type="button" hidden>Siguiente reto <span aria-hidden="true">→</span></button>
+            </div>
+          </section>
+
+          <section class="screen" id="result-screen" aria-labelledby="result-title">
+            <div class="result-card">
+              <div class="result-emoji" id="result-emoji" aria-hidden="true">🏆</div>
+              <p class="eyebrow">Misión completada</p>
+              <h3 id="result-title" tabindex="-1">¡Buen trabajo!</h3>
+              <p class="result-score" id="result-score"></p>
+              <p id="result-copy"></p>
+              <button class="button" id="restart-button" type="button">Jugar otra vez <span aria-hidden="true">↻</span></button>
+            </div>
+          </section>
+        </div>
+      </section>
+
+      <div class="footer">
+        <p class="values">🤝 Aprende con paciencia · 🔧 Cuida los componentes · ♻️ Repara antes de reemplazar</p>
+        <p>Sin cuentas ni datos personales</p>
+      </div>
+    </main>
+  </div>
+
+  <script>
+    "use strict";
+
+    const QUESTIONS_PER_GAME = 10;
+    const questions = [
+      {
+        category: "CPU y componentes",
+        prompt: "Un aprendiz pregunta qué pieza coordina las instrucciones y realiza operaciones. ¿Cuál es el «cerebro» del equipo?",
+        options: ["La memoria RAM", "El microprocesador (CPU)", "La fuente de alimentación", "El SSD"],
+        answer: 1,
+        explanation: "La CPU ejecuta instrucciones, hace operaciones y coordina el flujo de información con los demás componentes."
+      },
+      {
+        category: "Dentro del procesador",
+        prompt: "La CPU tiene que sumar dos valores y comprobar si uno es mayor que otro. ¿Qué bloque hace ese trabajo?",
+        options: ["La Unidad Aritmético-Lógica (ALU)", "El zócalo", "El bus de direcciones", "El difusor térmico"],
+        answer: 0,
+        explanation: "La ALU realiza operaciones aritméticas, como sumas, y operaciones lógicas, como comparaciones."
+      },
+      {
+        category: "Buses",
+        prompt: "La CPU lee un dato de la RAM y luego escribe otro. ¿Cómo viajan esos datos por el bus de datos?",
+        options: ["Solo de la RAM a la CPU", "Solo de la CPU a la RAM", "En ambos sentidos", "No pasan por ningún bus"],
+        answer: 2,
+        explanation: "El bus de datos es bidireccional: transporta información hacia y desde la CPU."
+      },
+      {
+        category: "Frecuencia",
+        prompt: "Un procesador funciona a 3 GHz. ¿Cuántos ciclos de reloj son, aproximadamente, cada segundo?",
+        options: ["3 millones", "300 millones", "3.000 millones", "3 billones de millones"],
+        answer: 2,
+        explanation: "El prefijo giga equivale a mil millones: 3 GHz son 3.000 millones de ciclos por segundo."
+      },
+      {
+        category: "Rendimiento",
+        prompt: "Un PC tiene 6 núcleos físicos y cada uno puede gestionar 2 hilos. ¿Cuántos hilos puede gestionar en total?",
+        options: ["6", "8", "12", "24"],
+        answer: 2,
+        explanation: "Seis núcleos por dos hilos cada uno dan 12 hilos. Los hilos lógicos no son núcleos físicos adicionales."
+      },
+      {
+        category: "Memoria caché",
+        prompt: "La CPU necesita consultar a menudo un dato. ¿Dónde es más probable encontrarlo para acceder a él con mayor rapidez?",
+        options: ["En la caché L1", "En el SSD", "En la caché L3", "En un pendrive"],
+        answer: 0,
+        explanation: "La caché L1 es la más pequeña y rápida, y está muy cerca de las unidades de cálculo."
+      },
+      {
+        category: "Montaje seguro",
+        prompt: "Al presentar una CPU compatible en su zócalo ZIF, notas que no encaja suavemente. ¿Qué haces?",
+        options: ["Presionar un poco más", "Forzar la palanca para cerrarla", "Parar y comprobar orientación y compatibilidad", "Usar una herramienta para empujarla"],
+        answer: 2,
+        explanation: "ZIF significa «fuerza de inserción cero». Si no encaja suavemente, para y revisa la orientación y la compatibilidad; forzarla puede dañar los contactos."
+      },
+      {
+        category: "Encapsulados",
+        prompt: "Inspeccionas una CPU que tiene pines metálicos en la parte inferior. ¿Qué tipo de encapsulado es?",
+        options: ["LGA: los pines están en la placa", "PGA: los pines están en la CPU", "BGA: tiene un zócalo extraíble", "ATX: los pines están en el disipador"],
+        answer: 1,
+        explanation: "En PGA los pines están en el propio procesador. En LGA, los contactos del zócalo están en la placa base."
+      },
+      {
+        category: "Compatibilidad",
+        prompt: "Una CPU encaja en el zócalo, pero el equipo no arranca porque la placa tiene una BIOS antigua. ¿Qué opción puede ayudar a actualizarla sin una CPU compatible instalada?",
+        options: ["Activar Hyper-Threading", "Usar BIOS Flashback, si la placa lo admite", "Cambiar la pasta térmica", "Conectar el monitor a la RAM"],
+        answer: 1,
+        explanation: "BIOS Flashback permite actualizar el firmware en placas compatibles, siguiendo las instrucciones específicas del fabricante."
+      },
+      {
+        category: "Nomenclatura",
+        prompt: "Vas a montar un equipo con un Intel Core i5-13400F. ¿Qué debes tener en cuenta para obtener imagen?",
+        options: ["Necesita una tarjeta gráfica dedicada", "La letra F indica que tiene más núcleos", "Hay que instalar memoria DDR3", "El procesador está soldado a la placa"],
+        answer: 0,
+        explanation: "En los modelos Intel de sobremesa con sufijo F no hay gráficos integrados; necesitas una tarjeta gráfica dedicada para obtener imagen."
+      },
+      {
+        category: "Refrigeración",
+        prompt: "Durante una tarea exigente, la CPU baja su frecuencia para mantenerse dentro de límites térmicos seguros. ¿Cómo se llama este comportamiento?",
+        options: ["BIOS Flashback", "Thermal throttling", "Hyper-Threading", "Overclock de memoria"],
+        answer: 1,
+        explanation: "El thermal throttling reduce la velocidad cuando es necesario controlar la temperatura y proteger el procesador."
+      },
+      {
+        category: "Arquitecturas",
+        prompt: "Estás identificando el procesador de un teléfono móvil. ¿Qué arquitectura es habitual en estos dispositivos por su eficiencia energética?",
+        options: ["ARM", "PGA", "LGA 1700", "CISC exclusivamente"],
+        answer: 0,
+        explanation: "ARM es habitual en móviles y otros dispositivos donde la eficiencia energética es importante."
+      },
+      {
+        category: "Longitud de palabra",
+        prompt: "Un sistema de 32 bits no aprovecha toda la RAM instalada. ¿Qué límite aproximado de memoria direccionable suele explicarlo?",
+        options: ["Unos 4 GB", "Unos 64 GB exactos", "Unos 500 GB", "No existe límite"],
+        answer: 0,
+        explanation: "Con direccionamiento de 32 bits se pueden representar 2³² direcciones; en el uso habitual, el límite teórico se aproxima a 4 GiB."
+      },
+      {
+        category: "Buenas prácticas",
+        prompt: "Antes de manipular una CPU y su placa base, ¿qué hábito ayuda a reducir el riesgo de daños por electricidad estática?",
+        options: ["Trabajar sobre una alfombra y frotar los contactos", "Descargarte de forma segura y usar protección antiestática adecuada", "Tocar los pines para comprobar si están fríos", "Apoyar la placa sobre una bolsa cualquiera"],
+        answer: 1,
+        explanation: "Una manipulación cuidadosa y medidas antiestáticas apropiadas ayudan a proteger los componentes. Sigue siempre el procedimiento seguro del taller."
+      },
+      {
+        category: "Núcleos híbridos",
+        prompt: "En una CPU híbrida, ¿qué tarea encaja mejor con los E-Cores?",
+        options: ["Gestionar tareas secundarias y de fondo con eficiencia", "Sustituir la fuente de alimentación", "Disipar todo el calor del procesador", "Guardar los archivos del usuario"],
+        answer: 0,
+        explanation: "Los E-Cores están pensados para gestionar tareas de fondo con eficiencia; los P-Cores priorizan el rendimiento."
+      }
+    ];
+
+    const elements = {
+      score: document.querySelector("#score"),
+      streak: document.querySelector("#streak"),
+      progressText: document.querySelector("#progress-text"),
+      progressFill: document.querySelector("#progress-fill"),
+      progressBar: document.querySelector('[role="progressbar"]'),
+      welcome: document.querySelector("#welcome-screen"),
+      quiz: document.querySelector("#quiz-screen"),
+      result: document.querySelector("#result-screen"),
+      category: document.querySelector("#category"),
+      questionCount: document.querySelector("#question-count"),
+      questionTitle: document.querySelector("#question-title"),
+      answers: document.querySelector("#answers"),
+      feedback: document.querySelector("#feedback"),
+      feedbackTitle: document.querySelector("#feedback-title"),
+      feedbackCopy: document.querySelector("#feedback-copy"),
+      nextButton: document.querySelector("#next-button")
+    };
+
+    let gameQuestions = [];
+    let questionIndex = 0;
+    let score = 0;
+    let streak = 0;
+    let correctCount = 0;
+    let answered = false;
+
+    function shuffle(items) {
+      const shuffled = [...items];
+      for (let index = shuffled.length - 1; index > 0; index -= 1) {
+        const other = Math.floor(Math.random() * (index + 1));
+        [shuffled[index], shuffled[other]] = [shuffled[other], shuffled[index]];
+      }
+      return shuffled;
+    }
+
+    function showScreen(screen) {
+      [elements.welcome, elements.quiz, elements.result].forEach((item) => item.classList.remove("active"));
+      screen.classList.add("active");
+    }
+
+    function updateProgress() {
+      const completed = questionIndex;
+      elements.progressText.textContent = `${completed} / ${QUESTIONS_PER_GAME}`;
+      elements.progressFill.style.width = `${(completed / QUESTIONS_PER_GAME) * 100}%`;
+      elements.progressBar.setAttribute("aria-valuenow", String(completed));
+    }
+
+    function startGame() {
+      gameQuestions = shuffle(questions).slice(0, QUESTIONS_PER_GAME);
+      questionIndex = 0;
+      score = 0;
+      streak = 0;
+      correctCount = 0;
+      elements.score.textContent = "0";
+      elements.streak.textContent = "0";
+      updateProgress();
+      showScreen(elements.quiz);
+      renderQuestion();
+    }
+
+    function renderQuestion() {
+      const question = gameQuestions[questionIndex];
+      answered = false;
+      elements.category.textContent = question.category;
+      elements.questionCount.textContent = `Reto ${questionIndex + 1} de ${QUESTIONS_PER_GAME}`;
+      elements.questionTitle.textContent = question.prompt;
+      elements.feedback.classList.remove("visible");
+      elements.nextButton.hidden = true;
+      elements.nextButton.textContent = questionIndex === QUESTIONS_PER_GAME - 1 ? "Ver resultado →" : "Siguiente reto →";
+      elements.answers.replaceChildren();
+
+      question.options.forEach((option, index) => {
+        const button = document.createElement("button");
+        button.type = "button";
+        button.className = "answer";
+        button.dataset.index = String(index);
+
+        const letter = document.createElement("span");
+        letter.className = "answer-letter";
+        letter.setAttribute("aria-hidden", "true");
+        letter.textContent = String.fromCharCode(65 + index);
+        const text = document.createElement("span");
+        text.textContent = option;
+        button.append(letter, text);
+        button.addEventListener("click", () => selectAnswer(index));
+        elements.answers.append(button);
+      });
+
+      elements.questionTitle.focus({ preventScroll: true });
+    }
+
+    function selectAnswer(selectedIndex) {
+      if (answered) return;
+      answered = true;
+      const question = gameQuestions[questionIndex];
+      const isCorrect = selectedIndex === question.answer;
+      const buttons = [...elements.answers.querySelectorAll(".answer")];
+
+      buttons.forEach((button, index) => {
+        button.disabled = true;
+        if (index === question.answer) button.classList.add("correct");
+        if (index === selectedIndex && !isCorrect) button.classList.add("incorrect");
+      });
+
+      if (isCorrect) {
+        streak += 1;
+        correctCount += 1;
+        score += 100 + Math.min(streak - 1, 4) * 25;
+      } else {
+        streak = 0;
+      }
+      elements.score.textContent = String(score);
+      elements.streak.textContent = String(streak);
+      elements.feedbackTitle.className = `feedback-title ${isCorrect ? "good" : "try-again"}`;
+      elements.feedbackTitle.textContent = isCorrect ? "✓ ¡Correcto!" : "💡 ¡Buen intento!";
+      elements.feedbackCopy.textContent = question.explanation;
+      elements.feedback.classList.add("visible");
+      elements.nextButton.hidden = false;
+      elements.nextButton.focus();
+    }
+
+    function finishGame() {
+      const resultTitle = document.querySelector("#result-title");
+      const resultEmoji = document.querySelector("#result-emoji");
+      document.querySelector("#result-score").textContent = `${score} puntos · ${correctCount} aciertos`;
+
+      if (correctCount >= 8) {
+        resultTitle.textContent = "¡Técnico/a de confianza!";
+        resultEmoji.textContent = "🏆";
+        document.querySelector("#result-copy").textContent = "Has resuelto los casos con mucha seguridad. Sigue cuidando cada componente y compartiendo lo que sabes.";
+      } else if (correctCount >= 5) {
+        resultTitle.textContent = "¡Buen trabajo de equipo!";
+        resultEmoji.textContent = "🔧";
+        document.querySelector("#result-copy").textContent = "Ya tienes una buena base. Repasa las explicaciones y vuelve a intentarlo para afianzar tus conocimientos.";
+      } else {
+        resultTitle.textContent = "¡Cada intento enseña!";
+        resultEmoji.textContent = "🌱";
+        document.querySelector("#result-copy").textContent = "Un buen técnico aprende con paciencia. Revisa las explicaciones y vuelve al taller cuando quieras.";
+      }
+      showScreen(elements.result);
+      resultTitle.focus({ preventScroll: true });
+    }
+
+    document.querySelector("#start-button").addEventListener("click", startGame);
+    document.querySelector("#restart-button").addEventListener("click", startGame);
+    elements.nextButton.addEventListener("click", () => {
+      questionIndex += 1;
+      updateProgress();
+      if (questionIndex >= QUESTIONS_PER_GAME) {
+        finishGame();
+      } else {
+        renderQuestion();
+      }
+    });
+  </script>
+</body>
+</html>
