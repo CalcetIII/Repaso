@@ -353,7 +353,7 @@
     <main>
       <section class="intro" aria-labelledby="page-title">
         <h2 id="page-title">Misión <span class="accent-text">CPU</span></h2>
-        <p>Resuelve los casos del taller, elige la respuesta correcta y demuestra que sabes cuidar y montar un equipo. Diez retos, sin teclado: solo toca o haz clic.</p>
+        <p>Resuelve los casos del taller, elige la respuesta correcta y demuestra que sabes cuidar y montar un equipo. Diez retos al azar de un banco amplio; cada partida trae una selección nueva. Solo toca o haz clic.</p>
       </section>
 
       <section class="game-shell" aria-label="Juego de repaso de microprocesadores">
@@ -376,7 +376,7 @@
               <div>
                 <p class="eyebrow">Tu primera misión</p>
                 <h3>¡El taller te necesita!</h3>
-                <p>Ayuda a resolver incidencias de procesadores, buses, refrigeración y compatibilidad. Lee cada caso y selecciona una de las opciones. Después verás una explicación para aprender del resultado.</p>
+                <p>Ayuda a resolver incidencias de procesadores, buses, refrigeración y compatibilidad. Cada partida elige diez preguntas al azar; al volver a jugar, te esperan otros retos. Selecciona una opción y descubre la explicación.</p>
                 <button class="button" id="start-button" type="button">Empezar misión <span aria-hidden="true">→</span></button>
               </div>
               <div class="cpu-art" aria-hidden="true">🧠</div>
@@ -528,6 +528,146 @@
         options: ["Gestionar tareas secundarias y de fondo con eficiencia", "Sustituir la fuente de alimentación", "Disipar todo el calor del procesador", "Guardar los archivos del usuario"],
         answer: 0,
         explanation: "Los E-Cores están pensados para gestionar tareas de fondo con eficiencia; los P-Cores priorizan el rendimiento."
+      },
+      {
+        category: "Unidad de control",
+        prompt: "¿Qué bloque de la CPU interpreta las instrucciones y coordina las operaciones de los demás componentes?",
+        options: ["La Unidad de Control (UC)", "La memoria caché L3", "El bus de datos", "El IHS"],
+        answer: 0,
+        explanation: "La Unidad de Control interpreta las instrucciones y envía las señales necesarias para coordinar su ejecución."
+      },
+      {
+        category: "Registros",
+        prompt: "¿Para qué sirven los registros que están dentro del procesador?",
+        options: ["Para guardar temporalmente datos que se están usando", "Para almacenar todos los archivos del usuario", "Para conectar el monitor", "Para enfriar los núcleos"],
+        answer: 0,
+        explanation: "Los registros son pequeñas memorias ultrarrápidas que guardan temporalmente los datos de las operaciones en curso."
+      },
+      {
+        category: "Partes de la CPU",
+        prompt: "¿Qué función cumple el difusor térmico integrado (IHS) de una CPU de sobremesa?",
+        options: ["Proteger el chip y repartir su calor hacia el disipador", "Guardar las instrucciones del sistema operativo", "Aumentar el número de núcleos", "Conectar directamente la CPU al SSD"],
+        answer: 0,
+        explanation: "El IHS protege el silicio y ayuda a distribuir el calor para que el disipador pueda evacuarlo."
+      },
+      {
+        category: "Frecuencia",
+        prompt: "¿Qué describe un ciclo de reloj del procesador?",
+        options: ["Una oscilación de la señal que sincroniza sus operaciones", "El tiempo que tarda en arrancar Windows", "Una vuelta completa del ventilador", "La duración de una descarga"],
+        answer: 0,
+        explanation: "La señal de reloj sincroniza el trabajo de la CPU; un ciclo es una oscilación completa de esa señal."
+      },
+      {
+        category: "Frecuencia Turbo",
+        prompt: "¿Cuándo puede una CPU usar su frecuencia Turbo?",
+        options: ["Cuando la temperatura y la energía disponible están dentro de sus límites", "Solo cuando el equipo está apagado", "Siempre, aunque se sobrecaliente", "Únicamente al leer un archivo del SSD"],
+        answer: 0,
+        explanation: "La CPU puede acelerar temporalmente si dispone de margen térmico y energético, respetando los límites establecidos."
+      },
+      {
+        category: "Rendimiento",
+        prompt: "Dos procesadores tienen la misma frecuencia. ¿Qué característica ayuda a explicar que uno complete más trabajo en cada ciclo?",
+        options: ["Su IPC o instrucciones por ciclo", "El color del zócalo", "La capacidad del SSD", "La longitud del cable de alimentación"],
+        answer: 0,
+        explanation: "El IPC indica cuánto trabajo puede realizar la arquitectura en cada ciclo; por eso los GHz por sí solos no determinan el rendimiento."
+      },
+      {
+        category: "Refrigeración",
+        prompt: "Al elegir un disipador para una CPU, ¿por qué conviene tener en cuenta el TDP indicado por el fabricante?",
+        options: ["Orienta sobre la capacidad de refrigeración que puede requerir", "Indica cuánta memoria RAM hay que instalar", "Determina el tipo de cable de vídeo", "Dice qué tamaño tiene el SSD"],
+        answer: 0,
+        explanation: "El TDP es una referencia útil para dimensionar la refrigeración. El consumo real puede variar según la carga y los límites del procesador."
+      },
+      {
+        category: "Memoria caché",
+        prompt: "¿Cuál es el orden general de las memorias caché de menor a mayor capacidad y menor a mayor latencia?",
+        options: ["L1, L2, L3", "L3, L1, L2", "L2, L3, L1", "RAM, L1, L2"],
+        answer: 0,
+        explanation: "En general, L1 es la más pequeña y rápida, seguida por L2 y luego L3, que suele ser más grande y compartida."
+      },
+      {
+        category: "Buses",
+        prompt: "La CPU quiere acceder a una casilla concreta de la memoria. ¿Qué bus indica su dirección?",
+        options: ["El bus de direcciones", "El bus de datos", "El bus USB", "El bus de refrigeración"],
+        answer: 0,
+        explanation: "El bus de direcciones señala qué posición de memoria se quiere leer o escribir y va desde la CPU hacia la memoria."
+      },
+      {
+        category: "Buses",
+        prompt: "¿Qué tipo de información circula principalmente por el bus de control?",
+        options: ["Señales y órdenes como lectura o escritura", "Los archivos de vídeo completos", "La corriente que alimenta el ventilador", "El aire que refrigera la caja"],
+        answer: 0,
+        explanation: "El bus de control transporta señales de coordinación, como órdenes de lectura y escritura."
+      },
+      {
+        category: "Arquitecturas",
+        prompt: "¿Qué pareja relaciona correctamente las arquitecturas con usos habituales?",
+        options: ["x86: muchos PC; ARM: móviles y dispositivos eficientes", "ARM: solo discos duros; x86: solo ventiladores", "PGA: móviles; BGA: buses", "LGA: instrucciones; RISC: zócalos"],
+        answer: 0,
+        explanation: "x86 es común en ordenadores personales y ARM en móviles y otros dispositivos de bajo consumo, aunque hay excepciones."
+      },
+      {
+        category: "Instrucciones",
+        prompt: "¿Qué caracteriza a RISC frente a CISC, de forma general?",
+        options: ["Un conjunto de instrucciones más simple", "Que solo funciona con memoria RAM", "Que es un tipo de zócalo", "Que no usa transistores"],
+        answer: 0,
+        explanation: "RISC se basa en instrucciones más sencillas; CISC ofrece instrucciones más complejas. Las CPU actuales pueden combinar técnicas internas."
+      },
+      {
+        category: "Encapsulados",
+        prompt: "Un procesador está soldado directamente a la placa base y no tiene un zócalo extraíble. ¿Qué encapsulado es habitual?",
+        options: ["BGA", "PGA", "LGA", "DIMM"],
+        answer: 0,
+        explanation: "En el encapsulado BGA, el chip se suelda a la placa mediante pequeñas bolas de soldadura."
+      },
+      {
+        category: "Zócalos",
+        prompt: "En un zócalo LGA, ¿dónde se encuentran los pequeños pines de contacto?",
+        options: ["En el zócalo de la placa base", "En la parte inferior de la CPU", "En el disipador", "En los módulos de RAM"],
+        answer: 0,
+        explanation: "LGA coloca los pines en el zócalo de la placa base; la CPU tiene contactos planos."
+      },
+      {
+        category: "Compatibilidad",
+        prompt: "Dos componentes tienen un zócalo compatible. ¿Qué más conviene comprobar antes de montar la CPU?",
+        options: ["Compatibilidad de placa y procesador, incluida la BIOS", "Que el teclado sea inalámbrico", "Que el monitor tenga altavoces", "El color de la caja"],
+        answer: 0,
+        explanation: "Además del zócalo, hay que comprobar que la placa base, el chipset y la versión de BIOS admiten ese procesador."
+      },
+      {
+        category: "Compatibilidad",
+        prompt: "¿Qué memoria requiere la plataforma AMD Socket AM5 según el material de repaso?",
+        options: ["DDR5", "DDR3 exclusivamente", "DDR4 exclusivamente", "Memoria GDDR de la tarjeta gráfica"],
+        answer: 0,
+        explanation: "La plataforma Socket AM5 utiliza memoria DDR5."
+      },
+      {
+        category: "Gráficos integrados",
+        prompt: "Un procesador Intel de sobremesa lleva el sufijo F. ¿Qué debes prever para conectar una pantalla?",
+        options: ["Una tarjeta gráfica dedicada", "Un segundo procesador", "Un zócalo BGA", "Una unidad SSD adicional"],
+        answer: 0,
+        explanation: "En estos modelos, el sufijo F indica que no tienen gráficos integrados; hace falta una tarjeta gráfica dedicada."
+      },
+      {
+        category: "Gráficos integrados",
+        prompt: "En un PC con una tarjeta gráfica dedicada instalada, ¿dónde conectas normalmente el monitor?",
+        options: ["A las salidas de la tarjeta gráfica", "Al puerto de red", "A la salida de audio", "A cualquier puerto USB"],
+        answer: 0,
+        explanation: "Conecta el monitor a las salidas de la tarjeta gráfica dedicada para utilizarla."
+      },
+      {
+        category: "Nomenclatura",
+        prompt: "¿Qué indica normalmente el sufijo K en un procesador Intel de sobremesa?",
+        options: ["Que está desbloqueado para overclocking", "Que no puede ejecutar instrucciones", "Que es una memoria RAM", "Que está soldado en BGA"],
+        answer: 0,
+        explanation: "El sufijo K suele indicar que el procesador está desbloqueado para overclocking, siempre que el resto de la plataforma lo permita."
+      },
+      {
+        category: "Nomenclatura",
+        prompt: "¿Qué característica identifica normalmente el sufijo G en un procesador AMD Ryzen de sobremesa?",
+        options: ["Gráficos integrados más capaces", "Que no tiene núcleos", "Que usa un zócalo LGA de Intel", "Que solo funciona como memoria caché"],
+        answer: 0,
+        explanation: "En modelos Ryzen como el 5600G, la G identifica una APU con gráficos integrados."
       }
     ];
 
@@ -556,6 +696,7 @@
     let streak = 0;
     let correctCount = 0;
     let answered = false;
+    let previousGameQuestions = [];
 
     function shuffle(items) {
       const shuffled = [...items];
@@ -579,7 +720,10 @@
     }
 
     function startGame() {
-      gameQuestions = shuffle(questions).slice(0, QUESTIONS_PER_GAME);
+      const newQuestions = questions.filter((question) => !previousGameQuestions.includes(question));
+      const availableQuestions = newQuestions.length >= QUESTIONS_PER_GAME ? newQuestions : questions;
+      gameQuestions = shuffle(availableQuestions).slice(0, QUESTIONS_PER_GAME);
+      previousGameQuestions = gameQuestions;
       questionIndex = 0;
       score = 0;
       streak = 0;

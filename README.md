@@ -1,6 +1,6 @@
 # Misión CPU — El reto del taller
 
-Juego web interactivo para repasar el microprocesador y el montaje de equipos (MME, 1.º SMR). Se juega sin escribir: elige respuestas con el ratón, el teclado o la pantalla táctil.
+Juego web interactivo con 35 preguntas para repasar el microprocesador y el montaje de equipos (MME, 1.º SMR). Cada partida selecciona 10 al azar y evita repetir las de la partida anterior. Se juega sin escribir: elige respuestas con el ratón, el teclado o la pantalla táctil.
 
 ## Probar el juego
 
